@@ -1,24 +1,341 @@
-{
-  "name": "Coderfy JS ES6+ Sandbox",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ritwickdey.LiveServer"
-      ],
-      "settings": {
-        "liveServer.settings.port": 5500,
-        "liveServer.settings.donotShowInfoMsg": true,
-        "editor.tabSize": 2,
-        "editor.formatOnSave": true
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coderfy | JavaScript ES6+ Sandbox</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-input: #0f172a;
+      --bg-console: #090d16;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --log-info: #e2e8f0;
+      --log-warn: #fbbf24;
+      --log-error: #f87171;
+      --success: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.5rem;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    header span.badge {
+      font-size: 0.75rem;
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    main.workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding: 1rem;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .panel-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* DOM & Task Manager Playground */
+    .task-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .task-form input {
+      flex: 1;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .task-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 1.1rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    #task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    #task-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    #task-list li.completed span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Console Output Stream */
+    .console-stream {
+      background-color: var(--bg-console);
+      font-family: "Fira Code", "Cascadia Code", Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: 0.75rem 1rem;
+    }
+
+    .log-entry {
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-entry.log {
+      color: var(--log-info);
+    }
+
+    .log-entry.warn {
+      color: var(--log-warn);
+      background-color: rgba(251, 191, 36, 0.08);
+    }
+
+    .log-entry.error {
+      color: var(--log-error);
+      background-color: rgba(248, 113, 113, 0.1);
+    }
+
+    .log-tag {
+      font-size: 0.7rem;
+      opacity: 0.75;
+      margin-right: 0.5rem;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      main.workspace {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      body {
+        height: auto;
+        min-height: 100vh;
       }
     }
-  },
-  "forwardPorts": [5500],
-  "portsAttributes": {
-    "5500": {
-      "label": "Coderfy Sandbox (Live Server)",
-      "onAutoForward": "openBrowser"
-    }
-  }
-}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Coderfy — Laboratorio JavaScript ES6+</h1>
+    <span class="badge">ES Modules + Live Server</span>
+  </header>
+
+  <main class="workspace">
+    <!-- Panel Izquierdo: DOM & LocalStorage Playground -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>DOM &amp; LocalStorage Playground</span>
+        <span style="font-size: 0.75rem; font-weight: 400;">#app-root</span>
+      </div>
+      <div id="app-root" class="panel-body">
+        <form id="task-form" class="task-form">
+          <input
+            type="text"
+            id="task-input"
+            placeholder="Enter a new task..."
+            required
+          />
+          <button type="submit" class="btn-primary">Add</button>
+        </form>
+
+        <div id="task-stats" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;"></div>
+
+        <ul id="task-list"></ul>
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Console Output Stream -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>Console Output Stream</span>
+        <button id="clear-console-btn" class="btn-ghost" type="button">Limpiar consola</button>
+      </div>
+      <div id="console-output" class="panel-body console-stream"></div>
+    </section>
+  </main>
+
+  <!-- Interceptor de consola y errores antes de cargar main.js -->
+  <script>
+    (function () {
+      const consoleOutput = document.getElementById("console-output");
+      const clearBtn = document.getElementById("clear-console-btn");
+
+      function formatArg(arg) {
+        if (arg === null) return "null";
+        if (arg === undefined) return "undefined";
+        if (arg instanceof Element) {
+          return `<${arg.tagName.toLowerCase()}${arg.id ? ' id="' + arg.id + '"' : ""}>`;
+        }
+        if (typeof arg === "object") {
+          try {
+            return JSON.stringify(arg, null, 2);
+          } catch (e) {
+            return String(arg);
+          }
+        }
+        return String(arg);
+      }
+
+      function appendLog(type, args) {
+        const entry = document.createElement("div");
+        entry.className = `log-entry ${type}`;
+
+        const tag = document.createElement("span");
+        tag.className = "log-tag";
+        tag.textContent = `[${type.toUpperCase()}]`;
+
+        const content = document.createElement("span");
+        content.textContent = Array.from(args).map(formatArg).join(" ");
+
+        entry.appendChild(tag);
+        entry.appendChild(content);
+        consoleOutput.appendChild(entry);
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+      }
+
+      const originalLog = console.log;
+      const originalWarn = console.warn;
+      const originalError = console.error;
+
+      console.log = function (...args) {
+        appendLog("log", args);
+        originalLog.apply(console, args);
+      };
+
+      console.warn = function (...args) {
+        appendLog("warn", args);
+        originalWarn.apply(console, args);
+      };
+
+      console.error = function (...args) {
+        appendLog("error", args);
+        originalError.apply(console, args);
+      };
+
+      window.addEventListener("error", (event) => {
+        appendLog("error", [`Uncaught Error: ${event.message} (${event.filename}:${event.lineno})`]);
+      });
+
+      window.addEventListener("unhandledrejection", (event) => {
+        appendLog("error", [`Unhandled Promise Rejection: ${event.reason}`]);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        consoleOutput.innerHTML = "";
+      });
+    })();
+  </script>
+
+  <!-- Punto de entrada del alumno -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
