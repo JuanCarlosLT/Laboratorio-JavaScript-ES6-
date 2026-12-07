@@ -1,0 +1,24 @@
+{
+  "name": "Coderfy JS ES6+ Sandbox",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ritwickdey.LiveServer"
+      ],
+      "settings": {
+        "liveServer.settings.port": 5500,
+        "liveServer.settings.donotShowInfoMsg": true,
+        "editor.tabSize": 2,
+        "editor.formatOnSave": true
+      }
+    }
+  },
+  "forwardPorts": [5500],
+  "portsAttributes": {
+    "5500": {
+      "label": "Coderfy Sandbox (Live Server)",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
