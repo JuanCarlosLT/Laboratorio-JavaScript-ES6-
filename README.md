@@ -1,7 +1,7 @@
 # Laboratorio JavaScript ES6+ – Coderfy
 
 **Guía práctica progresiva para trabajar con el sandbox de JavaScript ES6+**  
-**Organización:** RoyalMasterDevs  
+**Organización:** Coderfy 
 **Nivel:** Principiante a intermedio  
 **Enfoque:** Práctica guiada, DOM, eventos, LocalStorage y módulos ES6  
 **Entorno:** GitHub Codespaces (VS Code en la nube + Live Server)
