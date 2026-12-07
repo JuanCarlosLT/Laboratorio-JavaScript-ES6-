@@ -19,7 +19,7 @@ Antes de comenzar con los ejercicios de JavaScript, sigue estos pasos para crear
 2. Verifica que en **Owner** aparezca tu usuario personal de GitHub y haz clic en **Create fork**.
 
 ### 2. Abre tu entorno en GitHub Codespaces
-1. Una vez dentro de **tu fork** (`tu-usuario/coderfy-js-es6-lab`), haz clic en el botón verde **<> Code**.
+1. Una vez dentro de **tu fork** (`tu-usuario/Laboratorio-JavaScript-ES6-`), haz clic en el botón verde **<> Code**.
 2. Selecciona la pestaña **Codespaces**.
 3. Haz clic en **Create codespace on main**.
 4. Espera aproximadamente 30–45 segundos mientras GitHub prepara tu VS Code en el navegador e instala automáticamente la extensión **Live Server**.
