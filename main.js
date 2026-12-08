@@ -109,19 +109,19 @@ console.log('Valor inventario: ', valorInventrio);
 const input1 = document.querySelector("#task-input");
 console.log('input1: ', input1);
 
-const input2 = document.getElementById("#task-input");
+const input2 = document.getElementById("task-input");
 console.log('input2: ', input2);
 
 const formulario1 = document.querySelector("#task-form");
 console.log('formulario1: ', formulario1);
 
-const formulario2 = document.getElementById("#task-form");
+const formulario2 = document.getElementById("task-form");
 console.log('formulario2: ', formulario2);
 
 const lista1 = document.querySelector("#task-list");
 console.log('lista1: ', lista1);
 
-const lista2 = document.getElementById("#task-list");
+const lista2 = document.getElementById("task-list");
 console.log('lista2: ', lista2);
 
 const appRoot = document.getElementById("app-root");
@@ -129,28 +129,95 @@ const titulo = document.createElement("h2");
 titulo.textContent = "Hola desde JavaScript creando un elemento";
 appRoot.appendChild(titulo);
 
-//Ejercicio 6
+//Ejercicio 6 y 7
+const cargarTareas = () => {
+  try {
+    const raw = localStorage.getItem("tareas");
+    console.log('tareas: ', raw);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    console.error("Error al leer localStorage:", error);
+    return [];
+  }
+}
+
 const form = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+const listaTareas = document.getElementById("task-list");
 
-  const taskText = taskInput.value;
-  const listaTareas = document.getElementById("task-list");
+const botonLimpiarTodas = document.createElement("button");
+botonLimpiarTodas.type = "button";
+botonLimpiarTodas.id = "clear-all-btn";
+botonLimpiarTodas.className = "btn-secondary";
+botonLimpiarTodas.textContent = "Limpiar todas";
+botonLimpiarTodas.hidden = true;
+
+if (listaTareas && listaTareas.parentNode) {
+  listaTareas.parentNode.insertBefore(botonLimpiarTodas, listaTareas);
+}
+
+const guardarTareas = (lista) => {
+  localStorage.setItem("tareas", JSON.stringify(lista));
+}
+
+const actualizarBotonLimpiar = () => {
+  botonLimpiarTodas.hidden = tareas.length === 0;
+};
+
+const crearElementoTarea = (tarea) => {
   const elementoLista = document.createElement("li");
+  elementoLista.dataset.id = tarea.id;
+
   const textoTarea = document.createElement("span");
-  textoTarea.textContent = taskText;
+  textoTarea.textContent = tarea.texto;
 
   const botonEliminar = document.createElement("button");
   botonEliminar.type = "button";
   botonEliminar.textContent = "Eliminar";
 
   botonEliminar.addEventListener("click", () => {
+    tareas = tareas.filter((item) => item.id !== tarea.id);
+    guardarTareas(tareas);
     elementoLista.remove();
+    actualizarBotonLimpiar();
   });
 
   elementoLista.append(textoTarea, botonEliminar);
-  listaTareas.appendChild(elementoLista);
+  return elementoLista;
+}
+
+const renderizarLista = (lista) => {
+  if (!listaTareas) return;
+  listaTareas.replaceChildren(...lista.map(crearElementoTarea));
+  actualizarBotonLimpiar();
+}
+
+botonLimpiarTodas.addEventListener("click", () => {
+  if (tareas.length === 0) return;
+
+  tareas = [];
+  guardarTareas(tareas);
+  renderizarLista(tareas);
+});
+
+let tareas = cargarTareas();
+renderizarLista(tareas);
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const taskText = taskInput.value.trim();
+  if (!taskText) return;
+
+  const nuevaTarea = {
+    id: crypto.randomUUID(),
+    texto: taskText,
+  };
+
+  tareas.push(nuevaTarea);
+  guardarTareas(tareas);
+  listaTareas.appendChild(crearElementoTarea(nuevaTarea));
+  actualizarBotonLimpiar();
 
   taskInput.value = "";
   taskInput.focus();
