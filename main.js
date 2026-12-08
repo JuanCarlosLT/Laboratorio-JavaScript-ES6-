@@ -106,4 +106,52 @@ const valorInventrio = productos.reduce((acc, productos) => acc + productos.prec
 console.log('Valor inventario: ', valorInventrio);
 
 //Ejercicio 5
+const input1 = document.querySelector("#task-input");
+console.log('input1: ', input1);
 
+const input2 = document.getElementById("#task-input");
+console.log('input2: ', input2);
+
+const formulario1 = document.querySelector("#task-form");
+console.log('formulario1: ', formulario1);
+
+const formulario2 = document.getElementById("#task-form");
+console.log('formulario2: ', formulario2);
+
+const lista1 = document.querySelector("#task-list");
+console.log('lista1: ', lista1);
+
+const lista2 = document.getElementById("#task-list");
+console.log('lista2: ', lista2);
+
+const appRoot = document.getElementById("app-root");
+const titulo = document.createElement("h2");
+titulo.textContent = "Hola desde JavaScript creando un elemento";
+appRoot.appendChild(titulo);
+
+//Ejercicio 6
+const form = document.getElementById("task-form");
+const taskInput = document.getElementById("task-input");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const taskText = taskInput.value;
+  const listaTareas = document.getElementById("task-list");
+  const elementoLista = document.createElement("li");
+  const textoTarea = document.createElement("span");
+  textoTarea.textContent = taskText;
+
+  const botonEliminar = document.createElement("button");
+  botonEliminar.type = "button";
+  botonEliminar.textContent = "Eliminar";
+
+  botonEliminar.addEventListener("click", () => {
+    elementoLista.remove();
+  });
+
+  elementoLista.append(textoTarea, botonEliminar);
+  listaTareas.appendChild(elementoLista);
+
+  taskInput.value = "";
+  taskInput.focus();
+});
