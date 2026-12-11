@@ -1,4 +1,7 @@
 // Laboratorio JavaScript ES6+ - Coderfy
+import { sumar, restar, multiplicar } from "./modules/calculations.js";
+import { saveData, getData, removeData } from "./modules/storage.js";
+import { addTask, deleteTask, getTasks } from "./modules/tasks.js";
 console.log("Sandbox de Coderfy listo. Comienza con el Ejercicio 1.");
 
 const nombre = "Marco"
@@ -40,11 +43,11 @@ if (edad >= "18" && activo === true && numberSalario > 0) {
 // }
 
 //Parte B
-const sumar = (a, b) => {
+const sumarM = (a, b) => {
   return a + b;
 }
 
-const restar = (a, b) => {
+const restarM = (a, b) => {
   if (a > b) {
     return a - b;
   } else {
@@ -52,13 +55,13 @@ const restar = (a, b) => {
   }
 }
 
-const multiplicar = (a, b) => {
+const multiplicarM = (a, b) => {
   return a * b;
 }
 
-console.log(sumar(5, 8));
-console.log(restar(10, 9));
-console.log(multiplicar(6, 5));
+console.log(sumarM(5, 8));
+console.log(restarM(10, 9));
+console.log(multiplicarM(6, 5));
 
 //Parte C
 // const empleado = {
@@ -133,7 +136,6 @@ appRoot.appendChild(titulo);
 const cargarTareas = () => {
   try {
     const raw = localStorage.getItem("tareas");
-    console.log('tareas: ', raw);
     return raw ? JSON.parse(raw) : [];
   } catch (error) {
     console.error("Error al leer localStorage:", error);
@@ -222,3 +224,25 @@ form.addEventListener("submit", (event) => {
   taskInput.value = "";
   taskInput.focus();
 });
+
+//Ejercicio 8
+
+console.log('CALCULATIONS');
+console.log(sumar(5, 8));
+console.log(restar(10, 9));
+console.log(multiplicar(6, 5));
+
+console.log('STORAGE');
+console.log('Se salva dato "OPR" con key "data": ', saveData('data', 'OPR'));
+console.log('Se recupera dato aguardado: ', getData('data'));
+console.log('Se elimina dato guardado: ', removeData('data'));
+
+console.log('TASK');
+console.log('se agurda la siguiente tarea: Realizar pedido de comida ');
+console.table(addTask('Realizar pedido de comida'));
+console.log('se agurda la siguiente tarea: Correr en las mañanas ');
+console.table(addTask('Correr en las mañanas'));
+console.log('Se recuperan la lista de tareas completa: ');
+console.log(getTasks());
+console.log('Se elimina la segunda task: Correr en las mañanas');
+console.log(deleteTask('Correr en las mañanas', getTasks()));
